@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191c32">
+<link rel="manifest" href="manifest.webmanifest">
+<title>FOCUS QUEST</title>
+<style>
+:root{color-scheme:dark;--bg:#101225;--panel:#1c2039;--muted:#aeb3d0;--accent:#a58bff;--line:#343957}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+header{padding:20px 4px 12px}h1{margin:0;color:#b6a3ff;font-size:26px;letter-spacing:.5px}small,.muted{color:var(--muted)}
+nav{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+nav button{padding:10px 2px;font-size:12px;border-radius:12px;background:#242844;color:#ddd}
+button{border:0;border-radius:12px;padding:12px 16px;background:var(--accent);color:#17152b;font-weight:700;font-size:15px}
+button.secondary{background:#303653;color:#fff}button:disabled{opacity:.45}
+main{max-width:650px;margin:auto}.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.big{font-size:32px;font-weight:800}.pill{border-radius:20px;padding:5px 10px;background:#383054;color:#d8cbff;font-size:12px}
+.progress{height:9px;background:#424663;border-radius:9px;overflow:hidden}.progress span{display:block;height:100%;background:var(--accent)}
+.hidden{display:none}.monster{font-size:78px;text-align:center;padding:12px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+label{display:flex;gap:10px;align-items:center;padding:10px 0}footer{text-align:center;padding:22px;color:var(--muted);font-size:11px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="row"><div><h1>FOCUS QUEST</h1><small>YOUR FOCUS ADVENTURE</small></div><span class="pill">PROTOTYPE 1.0</span></div></header>
+<section class="card">
+ <div class="row"><b>プレイヤー Lv.5</b><span class="pill">冒険者ランク E</span></div>
+ <div class="row"><small id="expText">EXP 120 / 200</small><small id="remainText">次のレベルまで 80 EXP</small></div>
+ <div class="progress"><span id="expBar" style="width:60%"></span></div>
+ <small>集中も休憩も、自分のペースで冒険しよう。</small>
+</section>
+<nav>
+<button class="secondary" data-tab="home">ホーム</button><button class="secondary" data-tab="focus">集中</button><button class="secondary" data-tab="quests">クエスト</button><button class="secondary" data-tab="monster">モンスター</button><button class="secondary" data-tab="records">記録</button>
+</nav>
+<section id="home" class="view">
+ <div class="card"><div class="row"><div><small>今日の集中時間</small><div class="big" id="homeMinutes">0分</div></div><div><small>経験値</small><div class="big" id="homeXp">120</div></div></div><button style="width:100%" onclick="show('focus')">集中を始める</button></div>
+ <div class="card"><b>今日の冒険</b><div class="row"><div style="font-size:55px">🦊</div><div style="flex:1"><b id="homeMonster">フレア</b><p class="muted">パートナーモンスター</p></div></div></div>
+</section>
+<section id="focus" class="view hidden">
+ <h2>集中モード</h2><div class="card" style="text-align:center"><small>集中時間（デモ）</small><div class="big" id="timer">00:00</div><span class="pill" id="focusStatus">待機中</span><p class="muted">実際のアプリ制限機能はまだありません。</p><div class="actions"><button id="startBtn" onclick="startFocus()">スタート</button><button class="secondary" onclick="pauseFocus()">一時停止</button><button class="secondary" onclick="finishFocus()">終了・記録</button></div></div>
+</section>
+<section id="quests" class="view hidden">
+ <h2>クエスト</h2><div class="card"><div class="row"><b>デイリークエスト</b><span class="pill">毎日更新</span></div><p>自分のペースで集中する</p><small class="muted">報酬：25 EXP</small><label><input type="checkbox" id="questCheck" onchange="toggleQuest(this.checked)"> クエスト達成</label></div>
+ <div class="card"><b>ウィークリークエスト</b><p class="muted">1週間の目標に挑戦しよう。</p><span class="pill">準備中</span></div>
+ <div class="card"><b>特別クエスト</b><p class="muted">イベントや特別な目標に挑戦しよう。</p><span class="pill">準備中</span></div>
+</section>
+<section id="monster" class="view hidden">
+ <h2>モンスター</h2><div class="card"><div class="monster" id="monsterEmoji">🦊</div><h2 style="text-align:center" id="monsterName">フレア</h2><p style="text-align:center"><span class="pill">炎属性</span></p><div class="actions"><button onclick="chooseMonster('フレア','🦊')">フレア</button><button class="secondary" onclick="chooseMonster('アクア','🐬')">アクア</button><button class="secondary" onclick="chooseMonster('リーフ','🌿')">リーフ</button></div><p class="muted">育成・進化・絆システムは今後実装予定。</p></div>
+</section>
+<section id="records" class="view hidden">
+ <h2>冒険の記録</h2><div class="card"><div class="row"><span>集中時間</span><b id="recordMinutes">0分</b></div><div class="row"><span>獲得EXP</span><b id="recordXp">120 EXP</b></div><div class="row"><span>クエスト達成</span><b id="recordQuest">0件</b></div></div><p class="muted">この試作品は端末内にデモデータを保存します。正式版の統計・同期機能は未実装です。</p>
+</section>
+<footer>FOCUS QUEST Prototype · デモ版<br>学習・試作目的。実際の端末利用制限は行いません。</footer>
+</main>
+<script>
+const defaults={xp:120,minutes:0,quest:false,monster:'フレア',emoji:'🦊'};
+let state={...defaults,...JSON.parse(localStorage.getItem('fq_state')||'{}')};
+let seconds=0, interval=null;
+function save(){localStorage.setItem('fq_state',JSON.stringify(state));render()}
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>show(({home:'home',focus:'focus',quests:'quests',monster:'monster',records:'records'})[b.dataset.tab])));
+function render(){
+ document.getElementById('expText').textContent=`EXP ${state.xp} / 200`;
+ document.getElementById('remainText').textContent=`次のレベルまで ${Math.max(0,200-state.xp)} EXP`;
+ document.getElementById('expBar').style.width=Math.min(100,state.xp/2)+'%';
+ document.getElementById('homeMinutes').textContent=state.minutes+'分';
+ document.getElementById('homeXp').textContent=state.xp;
+ document.getElementById('recordMinutes').textContent=state.minutes+'分';
+ document.getElementById('recordXp').textContent=state.xp+' EXP';
+ document.getElementById('recordQuest').textContent=state.quest?'1件':'0件';
+ document.getElementById('questCheck').checked=state.quest;
+ document.getElementById('homeMonster').textContent=state.monster;
+ document.getElementById('monsterName').textContent=state.monster;
+ document.getElementById('monsterEmoji').textContent=state.emoji;
+}
+function startFocus(){if(interval)return;document.getElementById('focusStatus').textContent='集中中';interval=setInterval(()=>{seconds++;document.getElementById('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')},1000)}
+function pauseFocus(){clearInterval(interval);interval=null;document.getElementById('focusStatus').textContent='一時停止'}
+function finishFocus(){pauseFocus();if(seconds>0){let mins=Math.max(1,Math.round(seconds/60));state.minutes+=mins;state.xp=Math.min(200,state.xp+mins);seconds=0;document.getElementById('timer').textContent='00:00';save()}document.getElementById('focusStatus').textContent='記録完了'}
+function toggleQuest(v){if(v&&!state.quest)state.xp=Math.min(200,state.xp+25);if(!v&&state.quest)state.xp=Math.max(0,state.xp-25);state.quest=v;save()}
+function chooseMonster(name,emoji){state.monster=name;state.emoji=emoji;save()}
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "FOCUS QUEST",
+  "short_name": "FOCUS QUEST",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#101225",
+  "theme_color": "#191c32",
+  "lang": "ja",
+  "description": "集中と冒険を組み合わせたFOCUS QUESTの試作アプリ"
+}
