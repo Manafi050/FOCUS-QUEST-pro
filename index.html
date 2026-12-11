@@ -1,1 +1,245 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101b2d">
+<link rel="manifest" href="manifest.webmanifest">
+<title>FOCUS QUEST</title>
+<style>
+:root{color-scheme:dark;--bg:#101b2d;--panel:#192a40;--panel2:#20364f;--muted:#9db4ca;--accent:#53d9f5;--line:#2c4963;--text:#f4fbff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom);background-size:cover;background-position:center;background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;background:rgba(7,16,29,.76);pointer-events:none;z-index:-1}
+main{max-width:720px;margin:auto}header{padding:20px 3px 12px}.brand{font-size:25px;letter-spacing:1.2px;font-weight:900;color:var(--accent)}small,.muted,.caption{color:var(--muted)}nav{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;position:sticky;top:0;background:rgba(16,27,45,.94);backdrop-filter:blur(12px);padding:8px 0;z-index:5}button{border:1px solid transparent;border-radius:13px;padding:11px 13px;background:var(--accent);color:#082233;font-weight:800;font-size:14px}button.secondary{background:#263e57;color:var(--text);border-color:#385772}button:disabled{opacity:.4}.tab{padding:10px 2px;font-size:12px}.view.hidden,.hidden{display:none!important}.card{background:rgba(25,42,64,.94);border:1px solid var(--line);border-radius:18px;padding:15px;margin:11px 0;backdrop-filter:blur(12px)}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.stack{display:grid;gap:9px}.pill{border-radius:30px;padding:5px 10px;background:#24445c;color:#a9efff;font-size:11px;font-weight:700}.big{font-size:35px;font-weight:850;letter-spacing:1px}.progress{height:9px;background:#334a61;border-radius:9px;overflow:hidden}.progress span{display:block;height:100%;background:var(--accent);border-radius:9px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:100px}.monster{font-size:76px;text-align:center;padding:5px}.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.widget{position:relative;min-width:0}.widget.dragging{opacity:.45;outline:2px dashed var(--accent)}.widget-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.widget-tools{display:flex;gap:5px}.widget-tools button{padding:4px 8px;font-size:11px}.size-small{font-size:13px}.size-large .big{font-size:43px}.size-large{grid-column:1/-1}.monster-stage{border-radius:16px;background:radial-gradient(circle at 50% 45%,rgba(83,217,245,.18),transparent 58%);padding:8px}.monster-3d{display:inline-block;filter:drop-shadow(0 14px 9px rgba(0,0,0,.5));transform:perspective(180px) rotateY(-12deg) rotateX(5deg);text-shadow:4px 6px 0 rgba(20,80,110,.6),0 0 22px rgba(83,217,245,.45)}label{display:flex;gap:9px;align-items:center;padding:7px 0;color:var(--muted)}input,select{max-width:100%;background:#10243a;color:var(--text);border:1px solid #42617c;border-radius:10px;padding:9px;font:inherit}input[type=color]{width:54px;height:38px;padding:3px}input[type=file]{width:100%;font-size:12px}input[type=checkbox]{accent-color:var(--accent)}.setting-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(120,160,190,.15)}.setting-row:last-child{border:0}footer{text-align:center;padding:20px;color:var(--muted);font-size:11px}.note{font-size:12px;color:var(--muted);line-height:1.55}.timer-number{font-variant-numeric:tabular-nums;font-size:46px;font-weight:900;color:var(--accent)}.history-item{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid rgba(120,160,190,.15)}
+</style>
+</head>
+<body>
+<main>
+<header><div class="row"><div><div class="brand">FOCUS QUEST</div><small>YOUR FOCUS ADVENTURE</small></div><span class="pill" id="playerLevel">PLAYER LV.5</span></div></header>
+<section class="card"><div class="row"><b>プレイヤー情報</b><span class="pill">冒険者ランク E</span></div><div class="row"><small id="playerExpText">EXP 120 / 200</small><small id="playerRemain">次のレベルまで 80 EXP</small></div><div class="progress"><span id="playerExpBar" style="width:60%"></span></div><p class="note">集中も休憩も、自分のペースで冒険しよう。</p></section>
+<nav><button class="secondary tab" data-tab="home">ホーム</button><button class="secondary tab" data-tab="focus">集中</button><button class="secondary tab" data-tab="quests">クエスト</button><button class="secondary tab" data-tab="monster">育成</button><button class="secondary tab" data-tab="records">記録</button></nav>
+<section id="home" class="view">
+ <div class="row"><h2>ホーム</h2><button class="secondary" onclick="show('customize')">ホーム編集</button></div>
+ <div id="homeWidgets" class="grid2">
+  <div class="card widget" draggable="true" data-widget="monster"><div class="widget-head"><b>パートナーモンスター</b><span class="pill">PARTNER</span></div><div class="monster-stage" id="homeMonsterStage"><div class="monster" id="homeMonsterEmoji">🦊</div></div><div class="row"><div><b id="homeMonsterName">フレア</b><div class="caption" id="homeMonsterMeta">炎属性・Lv.1</div></div><button class="secondary" onclick="show('monster')">育成する</button></div></div>
+  <div class="card widget" draggable="true" data-widget="focus"><div class="widget-head"><b>FOCUS MODE</b><span class="pill">集中</span></div><div class="big" id="homeFocusTime">00:00</div><div class="caption">今日の集中時間</div><button style="width:100%;margin-top:10px" onclick="show('focus')">集中を始める</button></div>
+  <div class="card widget" draggable="true" data-widget="quests"><div class="widget-head"><b>今日のクエスト</b><span class="pill">DAILY</span></div><div class="big" id="homeQuestCount">0 / 1</div><div class="caption">達成したクエスト</div><button class="secondary" style="width:100%;margin-top:10px" onclick="show('quests')">クエストを見る</button></div>
+  <div class="card widget" draggable="true" data-widget="xp"><div class="widget-head"><b>モンスターEXP</b><span class="pill">GROWTH</span></div><div class="big" id="homeXp">0</div><div class="caption">集中・クエストで成長</div><div class="progress" style="margin-top:10px"><span id="monsterExpBar" style="width:0%"></span></div></div>
+ </div>
+ <p class="note">ウィジェットはホーム編集で表示・サイズを変更できるよ。並べ替え対応ブラウザでは長押し／ドラッグでも移動できるよ。</p>
+</section>
+<section id="focus" class="view hidden"><h2>集中モード</h2><div class="card" style="text-align:center"><div class="pill" id="focusStatus">待機中</div><div class="timer-number" id="timer">25:00</div><p class="note" id="timerCaption">集中時間を設定してスタートしよう。</p><div class="row" style="justify-content:center;flex-wrap:wrap"><label>集中（分） <input id="focusMinutes" type="number" min="1" max="180" value="25" style="width:76px"></label><label>休憩（分） <input id="breakMinutes" type="number" min="1" max="60" value="5" style="width:70px"></label></div><div class="actions"><button id="startBtn" onclick="startFocus()">スタート</button><button class="secondary" onclick="pauseFocus()">一時停止</button><button class="secondary" onclick="finishFocus()">終了・記録</button></div><div class="row" style="margin-top:12px"><label><input type="checkbox" id="challenge30"> 30分チャレンジ</label><label>目標 <input id="dailyGoal" type="number" min="1" max="600" value="60" style="width:65px"> 分</label></div><button class="secondary" onclick="startBreak()" style="width:100%;margin-top:7px">休憩タイマーを開始</button><p class="note">このタイマーは記録用の試作機能です。ほかのアプリの起動を制限する機能はまだありません。</p></div><div class="card"><b>今日の進捗</b><div class="row"><span>集中時間</span><b id="focusToday">0分</b></div><div class="progress"><span id="goalBar" style="width:0%"></span></div><small id="goalText">目標まであと60分</small><div class="row" style="margin-top:10px"><span>獲得EXP</span><b id="focusXp">0 EXP</b></div></div></section>
+<section id="quests" class="view hidden"><h2>クエスト</h2><div class="card"><div class="row"><b>デイリークエスト</b><span class="pill">DAILY</span></div><p>集中時間をつくろう</p><small class="muted">報酬：25 EXP</small><label><input type="checkbox" id="questCheck" onchange="toggleQuest(this.checked)"> クエスト達成</label></div><div class="card"><b>ウィークリークエスト</b><p class="muted">1週間の目標に挑戦しよう。</p><span class="pill">準備中</span></div><div class="card"><b>特別クエスト</b><p class="muted">イベントや特別な目標に挑戦しよう。</p><span class="pill">準備中</span></div></section>
+
+<section id="monster" class="view hidden">
+ <h2>モンスター育成</h2>
+
+ <div class="card">
+  <div class="monster-stage">
+   <div class="monster" id="monsterEmoji">🦊</div>
+  </div>
+  <h2 style="text-align:center" id="monsterName">フレア</h2>
+  <p style="text-align:center">
+   <span class="pill" id="monsterAttribute">炎属性</span>
+   <span class="pill" id="monsterLevel">Lv.1</span>
+   <span class="pill">N</span>
+  </p>
+
+  <div class="actions">
+   <button onclick="chooseMonster('フレア','🦊','炎属性')">フレア</button>
+   <button class="secondary" onclick="chooseMonster('アクア','🐬','水属性')">アクア</button>
+   <button class="secondary" onclick="chooseMonster('リーフ','🌿','自然属性')">リーフ</button>
+  </div>
+
+  <div class="row" style="margin-top:14px">
+   <b>表示モード</b>
+   <div class="actions">
+    <button class="secondary" onclick="setMonsterMode('2D')">2D</button>
+    <button class="secondary" onclick="setMonsterMode('3D')">3D風</button>
+   </div>
+  </div>
+
+  <div class="row" style="margin-top:14px">
+   <b>モンスターEXP</b>
+   <b id="monsterXpText">0 EXP</b>
+  </div>
+  <div class="progress">
+   <span id="monsterLevelBar" style="width:0%"></span>
+  </div>
+  <p class="note">次のレベルまでのEXPを表示するよ。</p>
+ </div>
+
+ <div class="card">
+  <div class="row">
+   <h3>能力値</h3>
+   <span class="pill">7 STATUS</span>
+  </div>
+  <div id="monsterStatsView" class="stack">
+   <div class="row"><span>HP</span><b id="statHp">20</b></div>
+   <div class="row"><span>攻撃力</span><b id="statAttack">8</b></div>
+   <div class="row"><span>防御力</span><b id="statDefense">8</b></div>
+   <div class="row"><span>素早さ</span><b id="statSpeed">8</b></div>
+   <div class="row"><span>魔力</span><b id="statMagic">8</b></div>
+   <div class="row"><span>運</span><b id="statLuck">8</b></div>
+   <div class="row"><span>集中力</span><b id="statConcentration">8</b></div>
+  </div>
+  <div class="divider"></div>
+  <div class="row">
+   <b>振り分け可能ポイント</b>
+   <b id="bonusPointsView">0 pt</b>
+  </div>
+  <p class="note">レベルアップで獲得したポイントを能力値に振り分けられるようにするよ。</p>
+ </div>
+
+ <div class="card">
+  <h3>性格・個体差</h3>
+  <div class="row"><span>性格</span><b id="personalityView">勇敢</b></div>
+  <div class="row"><span>個体差</span><b>個性あり</b></div>
+  <p class="note">性格と個体差は能力値の成長に影響するよ。</p>
+ </div>
+
+ <div class="card">
+  <h3>特殊能力</h3>
+  <div class="row"><span>固有能力</span><b id="uniqueAbilityView">炎のきずな</b></div>
+  <div class="row"><span>装備中の追加能力</span><b id="equippedAbilityView">集中の光</b></div>
+  <p class="note">追加能力はクエスト達成やレベルアップで獲得するよ。</p>
+ </div>
+
+ <div class="card">
+  <h3>絆・コンディション</h3>
+  <div class="row"><span>絆レベル</span><b id="bondView">Lv.1</b></div>
+  <div class="row"><span>好感度</span><b id="affectionView">0</b></div>
+  <div class="row"><span>信頼度</span><b id="trustView">0</b></div>
+  <div class="row"><span>満足度</span><b id="satisfactionView">80</b></div>
+  <div class="row"><span>コンディション</span><b id="conditionView">80</b></div>
+  <p class="note">休憩やお世話をしないことでペナルティは発生しないよ。</p>
+ </div>
+
+ <div class="card">
+  <h3>進化情報</h3>
+  <div class="row"><span>進化段階</span><b id="evolutionView">未進化</b></div>
+  <div class="row"><span>進化ルート</span><b id="evolutionRouteView">未選択</b></div>
+  <p class="note">複数の条件を満たしたあと、自分で進化ルートを選択できる仕様だよ。</p>
+ </div>
+
+ <div class="card">
+  <h3>名前の変更</h3>
+  <label>新しい名前
+   <input id="monsterRename" maxlength="12" placeholder="新しい名前">
+  </label>
+  <button class="secondary" style="width:100%" onclick="renameMonster()">名前を変更する</button>
+ </div>
+
+ <div class="card">
+  <h3>成長履歴</h3>
+  <div id="growthHistoryView" class="note">これからの成長がここに記録されるよ。</div>
+ </div>
+</section>
+
+<section id="customize" class="view hidden"><div class="row"><h2>ホーム編集</h2><button class="secondary" onclick="show('home')">戻る</button></div><div class="card"><b>背景画像</b><p class="note">写真アプリなどから画像を選ぶと、この端末のホーム背景に設定されるよ。</p><input type="file" id="bgUpload" accept="image/*"><button class="secondary" onclick="clearBackground()" style="width:100%;margin-top:8px">背景を初期状態に戻す</button></div><div class="card"><div class="setting-row"><b>テーマカラー</b><input type="color" id="themeColor" value="#53d9f5" onchange="setAccent(this.value)"></div><b>表示するウィジェット</b><div id="widgetToggles"></div><p class="note">各ウィジェットの「サイズ」ボタンで大きさを変更できるよ。</p><div class="actions" style="margin-top:10px"><button class="secondary" onclick="setLayout('standard')">標準</button><button class="secondary" onclick="setLayout('focus')">集中重視</button><button class="secondary" onclick="setLayout('monster')">モンスター重視</button></div></div></section>
+<footer>FOCUS QUEST · PROTOTYPE 1.1<br>試作版：実際のiOSアプリ制限・クラウド同期・本物の3Dモデルは未実装</footer>
+</main>
+<script>
+const defaults={
+  xp:120,
+  minutes:0,
+  quest:false,
+  monster:'フレア',
+  emoji:'🦊',
+  attribute:'炎属性',
+  monsterXp:0,
+  monsterLevel:1,
+  monsterMode:'2D',
+  focusHistory:[],
+  accent:'#53d9f5',
+  background:'',
+  visible:{monster:true,focus:true,quests:true,xp:true},
+  sizes:{monster:'normal',focus:'normal',quests:'normal',xp:'normal'},
+  order:['monster','focus','quests','xp'],
+  goal:60,
+
+  // モンスターの7能力値
+  monsterStats:{
+    hp:20,
+    attack:8,
+    defense:8,
+    speed:8,
+    magic:8,
+    luck:8,
+    concentration:8
+  },
+
+  // 性格・個体差
+  personality:'勇敢',
+  individuality:{
+    hp:1,
+    attack:1,
+    defense:0,
+    speed:1,
+    magic:0,
+    luck:0,
+    concentration:1
+  },
+
+  // 育成・絆
+  bond:1,
+  affection:0,
+  trust:0,
+  condition:80,
+  satisfaction:80,
+
+  // レベルアップ時の振り分けポイント
+  bonusPoints:0,
+
+  // 能力・進化
+  uniqueAbility:'炎のきずな',
+  unlockedAbilities:['集中の光'],
+  equippedAbilities:['集中の光'],
+  evolutionRoute:'',
+  growthHistory:[]
+};
+let old={};try{old=JSON.parse(localStorage.getItem('fq_state')||'{}')||{}}catch(e){};
+let state={
+  ...defaults,
+  ...old,
+  visible:{...defaults.visible,...(old.visible||{})},
+  sizes:{...defaults.sizes,...(old.sizes||{})},
+  monsterStats:{...defaults.monsterStats,...(old.monsterStats||{})},
+  individuality:{...defaults.individuality,...(old.individuality||{})},
+  order:Array.isArray(old.order)?old.order:defaults.order,
+  focusHistory:Array.isArray(old.focusHistory)?old.focusHistory:[],
+  unlockedAbilities:Array.isArray(old.unlockedAbilities)?old.unlockedAbilities:defaults.unlockedAbilities,
+  equippedAbilities:Array.isArray(old.equippedAbilities)?old.equippedAbilities:defaults.equippedAbilities,
+  growthHistory:Array.isArray(old.growthHistory)?old.growthHistory:[]
+};
+let seconds=0,interval=null,mode='focus',remaining=25*60,dragged=null;
+function save(){localStorage.setItem('fq_state',JSON.stringify(state));render()}
+function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));let el=document.getElementById(id);if(el)el.classList.remove('hidden');if(id==='customize')renderCustomize()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
+function applyTheme(){document.documentElement.style.setProperty('--accent',state.accent||defaults.accent);document.getElementById('themeColor').value=state.accent||defaults.accent;if(state.background)document.body.style.backgroundImage=`url(${state.background})`}
+function setAccent(v){state.accent=v;save();applyTheme()}
+function render(){let lvl=Math.floor(state.xp/200)+1,cur=state.xp%200;document.getElementById('playerLevel').textContent='PLAYER LV.'+lvl;document.getElementById('playerExpText').textContent=`EXP ${cur} / 200`;document.getElementById('playerRemain').textContent=`次のレベルまで ${200-cur} EXP`;document.getElementById('playerExpBar').style.width=(cur/2)+'%';document.getElementById('homeFocusTime').textContent=fmt(state.minutes*60);document.getElementById('homeXp').textContent=state.monsterXp;document.getElementById('recordMinutes').textContent=state.minutes+'分';document.getElementById('recordXp').textContent=state.xp+' EXP';document.getElementById('recordQuest').textContent=state.quest?'1件':'0件';document.getElementById('questCheck').checked=!!state.quest;document.getElementById('homeMonsterName').textContent=state.monster;document.getElementById('homeMonsterEmoji').textContent=state.emoji;document.getElementById('monsterName').textContent=state.monster;document.getElementById('monsterEmoji').textContent=state.emoji;document.getElementById('monsterAttribute').textContent=state.attribute;document.getElementById('monsterLevel').textContent='Lv.'+state.monsterLevel;document.getElementById('homeMonsterMeta').textContent=state.attribute+'・Lv.'+state.monsterLevel;document.getElementById('monsterXpText').textContent=state.monsterXp+' EXP';let p=state.monsterXp%100;document.getElementById('monsterLevelBar').style.width=p+'%';document.getElementById('monsterExpBar').style.width=p+'%';document.getElementById('homeQuestCount').textContent=(state.quest?'1':'0')+' / 1';document.getElementById('focusToday').textContent=state.minutes+'分';document.getElementById('focusXp').textContent=state.xp+' EXP';let goal=Number(state.goal)||60;document.getElementById('dailyGoal').value=goal;document.getElementById('goalBar').style.width=Math.min(100,state.minutes/goal*100)+'%';document.getElementById('goalText').textContent=state.minutes>=goal?'今日の目標達成！':`目標まであと${goal-state.minutes}分`;document.getElementById('historyList').innerHTML=state.focusHistory.length?state.focusHistory.slice(-8).reverse().map(x=>`<div class="history-item"><span>${escapeHtml(x.date)}</span><b>${x.minutes}分 · +${x.xp} EXP</b></div>`).join(''):'まだ記録はありません。';state.order.forEach(k=>{let el=document.querySelector(`[data-widget="${k}"]`);if(el)document.getElementById('homeWidgets').appendChild(el)});document.querySelectorAll('[data-widget]').forEach(el=>{let k=el.dataset.widget;el.classList.toggle('hidden',!state.visible[k]);el.classList.toggle('size-large',state.sizes[k]==='large')});applyTheme()}
+function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function chooseMonster(name,emoji,attribute){state.monster=name;state.emoji=emoji;state.attribute=attribute;save()}
+function setMonsterMode(m){state.monsterMode=m;document.getElementById('monsterEmoji').classList.toggle('monster-3d',m==='3D');document.getElementById('homeMonsterEmoji').classList.toggle('monster-3d',m==='3D');save()}
+function renameMonster(){let n=document.getElementById('monsterRename').value.trim();if(!n){alert('新しい名前を入力してね。');return}if(!confirm(`モンスターの名前を「${n}」に変更する？`))return;state.monster=n;document.getElementById('monsterRename').value='';save()}
+function addXp(n){state.xp+=n;state.monsterXp+=n;while(state.monsterXp>=100&&state.monsterLevel<100){state.monsterXp-=100;state.monsterLevel++}}
+function runCountdown(){if(interval)return;document.getElementById('timer').textContent=fmt(remaining);interval=setInterval(()=>{remaining--;document.getElementById('timer').textContent=fmt(remaining);if(remaining<=0){clearInterval(interval);interval=null;if(mode==='focus'){finishFocus(true)}else{document.getElementById('focusStatus').textContent='休憩終了';document.getElementById('timerCaption').textContent='休憩おつかれさま。準備ができたら集中を始めよう。'}}},1000)}
+function startFocus(){if(interval)return;let mins=Math.max(1,Math.min(180,Number(document.getElementById('focusMinutes').value)||25));if(mode!=='focus'||remaining<=0||document.getElementById('focusStatus').textContent==='待機中'||document.getElementById('focusStatus').textContent==='記録完了'||document.getElementById('focusStatus').textContent==='目標時間達成'){mode='focus';remaining=mins*60}document.getElementById('focusStatus').textContent='集中中';document.getElementById('timerCaption').textContent='集中に取り組んでいる時間を記録中';runCountdown()}
+function pauseFocus(){clearInterval(interval);interval=null;if(document.getElementById('focusStatus').textContent==='集中中')document.getElementById('focusStatus').textContent='一時停止';else if(document.getElementById('focusStatus').textContent==='休憩中')document.getElementById('focusStatus').textContent='休憩一時停止'}
+function finishFocus(auto=false){pauseFocus();let total=Math.max(1,Math.min(180,Number(document.getElementById('focusMinutes').value)||25))*60;let elapsed=mode==='focus'?Math.max(0,Math.round((total-remaining)/60)):0;if(elapsed>0){let gain=elapsed;state.minutes+=elapsed;addXp(gain);if(document.getElementById('challenge30').checked&&elapsed>=30)addXp(10);state.focusHistory.push({date:new Date().toLocaleString('ja-JP'),minutes:elapsed,xp:gain});save()}remaining=total;mode='focus';document.getElementById('timer').textContent=fmt(remaining);document.getElementById('focusStatus').textContent=auto?'目標時間達成':'記録完了';document.getElementById('timerCaption').textContent=elapsed?`${elapsed}分を記録したよ。おつかれさま！`:'また準備ができたら始めよう。'}
+function startBreak(){pauseFocus();mode='break';remaining=Math.max(1,Math.min(60,Number(document.getElementById('breakMinutes').value)||5))*60;document.getElementById('focusStatus').textContent='休憩中';document.getElementById('timerCaption').textContent='休憩時間を記録中。ゆっくり休もう。';runCountdown()}
+function toggleQuest(v){if(v&&!state.quest)addXp(25);if(!v&&state.quest)state.xp=Math.max(0,state.xp-25);state.quest=v;save()}
+function renderCustomize(){let host=document.getElementById('widgetToggles');host.innerHTML='';let labels={monster:'モンスター',focus:'集中タイマー',quests:'クエスト',xp:'EXP'};Object.keys(labels).forEach(k=>{let row=document.createElement('div');row.className='setting-row';let checked=state.visible[k]?'checked':'';row.innerHTML=`<label><input type="checkbox" ${checked}> ${labels[k]}を表示</label><div class="actions"><button class="secondary sizeBtn">サイズ：${state.sizes[k]==='large'?'大':'標準'}</button><button class="secondary upBtn">↑</button><button class="secondary downBtn">↓</button></div>`;row.querySelector('input').addEventListener('change',e=>{state.visible[k]=e.target.checked;save()});row.querySelector('.sizeBtn').addEventListener('click',()=>{state.sizes[k]=state.sizes[k]==='large'?'normal':'large';save();renderCustomize()});row.querySelector('.upBtn').addEventListener('click',()=>moveWidget(k,-1));row.querySelector('.downBtn').addEventListener('click',()=>moveWidget(k,1));host.appendChild(row)})}
+function clearBackground(){state.background='';document.body.style.backgroundImage='';save()}
+document.getElementById('bgUpload').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;let reader=new FileReader();reader.onload=()=>{let img=new Image();img.onload=()=>{let scale=Math.min(1,1280/Math.max(img.width,img.height));let canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);state.background=canvas.toDataURL('image/jpeg',.78);save()};img.onerror=()=>alert('この画像は読み込めなかったよ。別の画像を選んでね。');img.src=reader.result};reader.readAsDataURL(f)});
+document.getElementById('dailyGoal').addEventListener('change',e=>{state.goal=Math.max(1,Number(e.target.value)||60);save()});
+function moveWidget(k,dir){let i=state.order.indexOf(k),j=Math.max(0,Math.min(state.order.length-1,i+dir));if(i<0||i===j)return;[state.order[i],state.order[j]]=[state.order[j],state.order[i]];save();renderCustomize()}
+function setLayout(name){state.visible={monster:true,focus:true,quests:true,xp:true};state.sizes={monster:'normal',focus:'normal',quests:'normal',xp:'normal'};state.order=['monster','focus','quests','xp'];if(name==='focus'){state.order=['focus','monster','xp','quests'];state.sizes.focus='large';state.visible.quests=false}else if(name==='monster'){state.order=['monster','focus','xp','quests'];state.sizes.monster='large';state.visible.quests=false}save();renderCustomize()}
+const container=document.getElementById('homeWidgets');container.addEventListener('dragstart',e=>{let el=e.target.closest('[data-widget]');if(!el)return;dragged=el;el.classList.add('dragging')});container.addEventListener('dragend',()=>{if(dragged)dragged.classList.remove('dragging');dragged=null});container.addEventListener('dragover',e=>{e.preventDefault();let target=e.target.closest('[data-widget]');if(!dragged||!target||target===dragged)return;let r=target.getBoundingClientRect();let after=(e.clientY-r.top)/r.height>.5;container.insertBefore(dragged,after?target.nextSibling:target)});
+document.getElementById('timer').textContent='25:00';render();
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script>
+</body></html>
 
