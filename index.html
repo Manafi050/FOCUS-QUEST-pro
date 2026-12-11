@@ -95,7 +95,19 @@ const defaults={
   growthHistory:[]
 };
 let old={};try{old=JSON.parse(localStorage.getItem('fq_state')||'{}')||{}}catch(e){};
-let state={...defaults,...old,visible:{...defaults.visible,...(old.visible||{})},sizes:{...defaults.sizes,...(old.sizes||{})},order:Array.isArray(old.order)?old.order:defaults.order,focusHistory:Array.isArray(old.focusHistory)?old.focusHistory:[]};
+let state={
+  ...defaults,
+  ...old,
+  visible:{...defaults.visible,...(old.visible||{})},
+  sizes:{...defaults.sizes,...(old.sizes||{})},
+  monsterStats:{...defaults.monsterStats,...(old.monsterStats||{})},
+  individuality:{...defaults.individuality,...(old.individuality||{})},
+  order:Array.isArray(old.order)?old.order:defaults.order,
+  focusHistory:Array.isArray(old.focusHistory)?old.focusHistory:[],
+  unlockedAbilities:Array.isArray(old.unlockedAbilities)?old.unlockedAbilities:defaults.unlockedAbilities,
+  equippedAbilities:Array.isArray(old.equippedAbilities)?old.equippedAbilities:defaults.equippedAbilities,
+  growthHistory:Array.isArray(old.growthHistory)?old.growthHistory:[]
+};
 let seconds=0,interval=null,mode='focus',remaining=25*60,dragged=null;
 function save(){localStorage.setItem('fq_state',JSON.stringify(state));render()}
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));let el=document.getElementById(id);if(el)el.classList.remove('hidden');if(id==='customize')renderCustomize()}
