@@ -30,8 +30,112 @@ main{max-width:720px;margin:auto}header{padding:20px 3px 12px}.brand{font-size:2
 </section>
 <section id="focus" class="view hidden"><h2>集中モード</h2><div class="card" style="text-align:center"><div class="pill" id="focusStatus">待機中</div><div class="timer-number" id="timer">25:00</div><p class="note" id="timerCaption">集中時間を設定してスタートしよう。</p><div class="row" style="justify-content:center;flex-wrap:wrap"><label>集中（分） <input id="focusMinutes" type="number" min="1" max="180" value="25" style="width:76px"></label><label>休憩（分） <input id="breakMinutes" type="number" min="1" max="60" value="5" style="width:70px"></label></div><div class="actions"><button id="startBtn" onclick="startFocus()">スタート</button><button class="secondary" onclick="pauseFocus()">一時停止</button><button class="secondary" onclick="finishFocus()">終了・記録</button></div><div class="row" style="margin-top:12px"><label><input type="checkbox" id="challenge30"> 30分チャレンジ</label><label>目標 <input id="dailyGoal" type="number" min="1" max="600" value="60" style="width:65px"> 分</label></div><button class="secondary" onclick="startBreak()" style="width:100%;margin-top:7px">休憩タイマーを開始</button><p class="note">このタイマーは記録用の試作機能です。ほかのアプリの起動を制限する機能はまだありません。</p></div><div class="card"><b>今日の進捗</b><div class="row"><span>集中時間</span><b id="focusToday">0分</b></div><div class="progress"><span id="goalBar" style="width:0%"></span></div><small id="goalText">目標まであと60分</small><div class="row" style="margin-top:10px"><span>獲得EXP</span><b id="focusXp">0 EXP</b></div></div></section>
 <section id="quests" class="view hidden"><h2>クエスト</h2><div class="card"><div class="row"><b>デイリークエスト</b><span class="pill">DAILY</span></div><p>集中時間をつくろう</p><small class="muted">報酬：25 EXP</small><label><input type="checkbox" id="questCheck" onchange="toggleQuest(this.checked)"> クエスト達成</label></div><div class="card"><b>ウィークリークエスト</b><p class="muted">1週間の目標に挑戦しよう。</p><span class="pill">準備中</span></div><div class="card"><b>特別クエスト</b><p class="muted">イベントや特別な目標に挑戦しよう。</p><span class="pill">準備中</span></div></section>
-<section id="monster" class="view hidden"><h2>モンスター育成</h2><div class="card"><div class="monster-stage"><div class="monster" id="monsterEmoji">🦊</div></div><h2 style="text-align:center" id="monsterName">フレア</h2><p style="text-align:center"><span class="pill" id="monsterAttribute">炎属性</span> <span class="pill" id="monsterLevel">Lv.1</span></p><div class="actions"><button onclick="chooseMonster('フレア','🦊','炎属性')">フレア</button><button class="secondary" onclick="chooseMonster('アクア','🐬','水属性')">アクア</button><button class="secondary" onclick="chooseMonster('リーフ','🌿','自然属性')">リーフ</button></div><div class="row" style="margin-top:12px"><b>表示モード</b><div class="actions"><button class="secondary" onclick="setMonsterMode('2D')">2D</button><button class="secondary" onclick="setMonsterMode('3D')">3D風</button></div></div><p class="note">3D風は現在、立体感のある表示効果による試作です。実際の3Dモデル表示は今後の開発項目です。</p><div class="row"><b>モンスターEXP</b><b id="monsterXpText">0 EXP</b></div><div class="progress"><span id="monsterLevelBar" style="width:0%"></span></div><p class="note">本格的な7能力値・性格・個体差・絆・進化は次の育成アップデートで追加するよ。</p><label>名前を変更 <input id="monsterRename" maxlength="12" placeholder="新しい名前"></label><button class="secondary" style="width:100%" onclick="renameMonster()">名前を変更する</button></div></section>
-<section id="records" class="view hidden"><h2>冒険の記録</h2><div class="card"><div class="row"><span>累計集中時間</span><b id="recordMinutes">0分</b></div><div class="row"><span>獲得EXP</span><b id="recordXp">0 EXP</b></div><div class="row"><span>クエスト達成</span><b id="recordQuest">0件</b></div></div><div class="card"><b>最近の集中履歴</b><div id="historyList" class="note">まだ記録はありません。</div></div><p class="note">記録はこの端末のブラウザ内に保存されるデモ機能です。</p></section>
+
+<section id="monster" class="view hidden">
+ <h2>モンスター育成</h2>
+
+ <div class="card">
+  <div class="monster-stage">
+   <div class="monster" id="monsterEmoji">🦊</div>
+  </div>
+  <h2 style="text-align:center" id="monsterName">フレア</h2>
+  <p style="text-align:center">
+   <span class="pill" id="monsterAttribute">炎属性</span>
+   <span class="pill" id="monsterLevel">Lv.1</span>
+   <span class="pill">N</span>
+  </p>
+
+  <div class="actions">
+   <button onclick="chooseMonster('フレア','🦊','炎属性')">フレア</button>
+   <button class="secondary" onclick="chooseMonster('アクア','🐬','水属性')">アクア</button>
+   <button class="secondary" onclick="chooseMonster('リーフ','🌿','自然属性')">リーフ</button>
+  </div>
+
+  <div class="row" style="margin-top:14px">
+   <b>表示モード</b>
+   <div class="actions">
+    <button class="secondary" onclick="setMonsterMode('2D')">2D</button>
+    <button class="secondary" onclick="setMonsterMode('3D')">3D風</button>
+   </div>
+  </div>
+
+  <div class="row" style="margin-top:14px">
+   <b>モンスターEXP</b>
+   <b id="monsterXpText">0 EXP</b>
+  </div>
+  <div class="progress">
+   <span id="monsterLevelBar" style="width:0%"></span>
+  </div>
+  <p class="note">次のレベルまでのEXPを表示するよ。</p>
+ </div>
+
+ <div class="card">
+  <div class="row">
+   <h3>能力値</h3>
+   <span class="pill">7 STATUS</span>
+  </div>
+  <div id="monsterStatsView" class="stack">
+   <div class="row"><span>HP</span><b id="statHp">20</b></div>
+   <div class="row"><span>攻撃力</span><b id="statAttack">8</b></div>
+   <div class="row"><span>防御力</span><b id="statDefense">8</b></div>
+   <div class="row"><span>素早さ</span><b id="statSpeed">8</b></div>
+   <div class="row"><span>魔力</span><b id="statMagic">8</b></div>
+   <div class="row"><span>運</span><b id="statLuck">8</b></div>
+   <div class="row"><span>集中力</span><b id="statConcentration">8</b></div>
+  </div>
+  <div class="divider"></div>
+  <div class="row">
+   <b>振り分け可能ポイント</b>
+   <b id="bonusPointsView">0 pt</b>
+  </div>
+  <p class="note">レベルアップで獲得したポイントを能力値に振り分けられるようにするよ。</p>
+ </div>
+
+ <div class="card">
+  <h3>性格・個体差</h3>
+  <div class="row"><span>性格</span><b id="personalityView">勇敢</b></div>
+  <div class="row"><span>個体差</span><b>個性あり</b></div>
+  <p class="note">性格と個体差は能力値の成長に影響するよ。</p>
+ </div>
+
+ <div class="card">
+  <h3>特殊能力</h3>
+  <div class="row"><span>固有能力</span><b id="uniqueAbilityView">炎のきずな</b></div>
+  <div class="row"><span>装備中の追加能力</span><b id="equippedAbilityView">集中の光</b></div>
+  <p class="note">追加能力はクエスト達成やレベルアップで獲得するよ。</p>
+ </div>
+
+ <div class="card">
+  <h3>絆・コンディション</h3>
+  <div class="row"><span>絆レベル</span><b id="bondView">Lv.1</b></div>
+  <div class="row"><span>好感度</span><b id="affectionView">0</b></div>
+  <div class="row"><span>信頼度</span><b id="trustView">0</b></div>
+  <div class="row"><span>満足度</span><b id="satisfactionView">80</b></div>
+  <div class="row"><span>コンディション</span><b id="conditionView">80</b></div>
+  <p class="note">休憩やお世話をしないことでペナルティは発生しないよ。</p>
+ </div>
+
+ <div class="card">
+  <h3>進化情報</h3>
+  <div class="row"><span>進化段階</span><b id="evolutionView">未進化</b></div>
+  <div class="row"><span>進化ルート</span><b id="evolutionRouteView">未選択</b></div>
+  <p class="note">複数の条件を満たしたあと、自分で進化ルートを選択できる仕様だよ。</p>
+ </div>
+
+ <div class="card">
+  <h3>名前の変更</h3>
+  <label>新しい名前
+   <input id="monsterRename" maxlength="12" placeholder="新しい名前">
+  </label>
+  <button class="secondary" style="width:100%" onclick="renameMonster()">名前を変更する</button>
+ </div>
+
+ <div class="card">
+  <h3>成長履歴</h3>
+  <div id="growthHistoryView" class="note">これからの成長がここに記録されるよ。</div>
+ </div>
+</section>
+
 <section id="customize" class="view hidden"><div class="row"><h2>ホーム編集</h2><button class="secondary" onclick="show('home')">戻る</button></div><div class="card"><b>背景画像</b><p class="note">写真アプリなどから画像を選ぶと、この端末のホーム背景に設定されるよ。</p><input type="file" id="bgUpload" accept="image/*"><button class="secondary" onclick="clearBackground()" style="width:100%;margin-top:8px">背景を初期状態に戻す</button></div><div class="card"><div class="setting-row"><b>テーマカラー</b><input type="color" id="themeColor" value="#53d9f5" onchange="setAccent(this.value)"></div><b>表示するウィジェット</b><div id="widgetToggles"></div><p class="note">各ウィジェットの「サイズ」ボタンで大きさを変更できるよ。</p><div class="actions" style="margin-top:10px"><button class="secondary" onclick="setLayout('standard')">標準</button><button class="secondary" onclick="setLayout('focus')">集中重視</button><button class="secondary" onclick="setLayout('monster')">モンスター重視</button></div></div></section>
 <footer>FOCUS QUEST · PROTOTYPE 1.1<br>試作版：実際のiOSアプリ制限・クラウド同期・本物の3Dモデルは未実装</footer>
 </main>
