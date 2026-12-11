@@ -36,7 +36,64 @@ main{max-width:720px;margin:auto}header{padding:20px 3px 12px}.brand{font-size:2
 <footer>FOCUS QUEST · PROTOTYPE 1.1<br>試作版：実際のiOSアプリ制限・クラウド同期・本物の3Dモデルは未実装</footer>
 </main>
 <script>
-const defaults={xp:120,minutes:0,quest:false,monster:'フレア',emoji:'🦊',attribute:'炎属性',monsterXp:0,monsterLevel:1,monsterMode:'2D',focusHistory:[],accent:'#53d9f5',background:'',visible:{monster:true,focus:true,quests:true,xp:true},sizes:{monster:'normal',focus:'normal',quests:'normal',xp:'normal'},order:['monster','focus','quests','xp'],goal:60};
+const defaults={
+  xp:120,
+  minutes:0,
+  quest:false,
+  monster:'フレア',
+  emoji:'🦊',
+  attribute:'炎属性',
+  monsterXp:0,
+  monsterLevel:1,
+  monsterMode:'2D',
+  focusHistory:[],
+  accent:'#53d9f5',
+  background:'',
+  visible:{monster:true,focus:true,quests:true,xp:true},
+  sizes:{monster:'normal',focus:'normal',quests:'normal',xp:'normal'},
+  order:['monster','focus','quests','xp'],
+  goal:60,
+
+  // モンスターの7能力値
+  monsterStats:{
+    hp:20,
+    attack:8,
+    defense:8,
+    speed:8,
+    magic:8,
+    luck:8,
+    concentration:8
+  },
+
+  // 性格・個体差
+  personality:'勇敢',
+  individuality:{
+    hp:1,
+    attack:1,
+    defense:0,
+    speed:1,
+    magic:0,
+    luck:0,
+    concentration:1
+  },
+
+  // 育成・絆
+  bond:1,
+  affection:0,
+  trust:0,
+  condition:80,
+  satisfaction:80,
+
+  // レベルアップ時の振り分けポイント
+  bonusPoints:0,
+
+  // 能力・進化
+  uniqueAbility:'炎のきずな',
+  unlockedAbilities:['集中の光'],
+  equippedAbilities:['集中の光'],
+  evolutionRoute:'',
+  growthHistory:[]
+};
 let old={};try{old=JSON.parse(localStorage.getItem('fq_state')||'{}')||{}}catch(e){};
 let state={...defaults,...old,visible:{...defaults.visible,...(old.visible||{})},sizes:{...defaults.sizes,...(old.sizes||{})},order:Array.isArray(old.order)?old.order:defaults.order,focusHistory:Array.isArray(old.focusHistory)?old.focusHistory:[]};
 let seconds=0,interval=null,mode='focus',remaining=25*60,dragged=null;
