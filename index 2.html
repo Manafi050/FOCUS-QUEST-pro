@@ -218,7 +218,57 @@ function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.add(
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.tab)));
 function applyTheme(){document.documentElement.style.setProperty('--accent',state.accent||defaults.accent);document.getElementById('themeColor').value=state.accent||defaults.accent;if(state.background)document.body.style.backgroundImage=`url(${state.background})`}
 function setAccent(v){state.accent=v;save();applyTheme()}
-function render(){let lvl=Math.floor(state.xp/200)+1,cur=state.xp%200;document.getElementById('playerLevel').textContent='PLAYER LV.'+lvl;document.getElementById('playerExpText').textContent=`EXP ${cur} / 200`;document.getElementById('playerRemain').textContent=`次のレベルまで ${200-cur} EXP`;document.getElementById('playerExpBar').style.width=(cur/2)+'%';document.getElementById('homeFocusTime').textContent=fmt(state.minutes*60);document.getElementById('homeXp').textContent=state.monsterXp;document.getElementById('recordMinutes').textContent=state.minutes+'分';document.getElementById('recordXp').textContent=state.xp+' EXP';document.getElementById('recordQuest').textContent=state.quest?'1件':'0件';document.getElementById('questCheck').checked=!!state.quest;document.getElementById('homeMonsterName').textContent=state.monster;document.getElementById('homeMonsterEmoji').textContent=state.emoji;document.getElementById('monsterName').textContent=state.monster;document.getElementById('monsterEmoji').textContent=state.emoji;document.getElementById('monsterAttribute').textContent=state.attribute;document.getElementById('monsterLevel').textContent='Lv.'+state.monsterLevel;document.getElementById('homeMonsterMeta').textContent=state.attribute+'・Lv.'+state.monsterLevel;document.getElementById('monsterXpText').textContent=state.monsterXp+' EXP';let p=state.monsterXp%100;document.getElementById('monsterLevelBar').style.width=p+'%';document.getElementById('monsterExpBar').style.width=p+'%';document.getElementById('homeQuestCount').textContent=(state.quest?'1':'0')+' / 1';document.getElementById('focusToday').textContent=state.minutes+'分';document.getElementById('focusXp').textContent=state.xp+' EXP';let goal=Number(state.goal)||60;document.getElementById('dailyGoal').value=goal;document.getElementById('goalBar').style.width=Math.min(100,state.minutes/goal*100)+'%';document.getElementById('goalText').textContent=state.minutes>=goal?'今日の目標達成！':`目標まであと${goal-state.minutes}分`;document.getElementById('historyList').innerHTML=state.focusHistory.length?state.focusHistory.slice(-8).reverse().map(x=>`<div class="history-item"><span>${escapeHtml(x.date)}</span><b>${x.minutes}分 · +${x.xp} EXP</b></div>`).join(''):'まだ記録はありません。';state.order.forEach(k=>{let el=document.querySelector(`[data-widget="${k}"]`);if(el)document.getElementById('homeWidgets').appendChild(el)});document.querySelectorAll('[data-widget]').forEach(el=>{let k=el.dataset.widget;el.classList.toggle('hidden',!state.visible[k]);el.classList.toggle('size-large',state.sizes[k]==='large')});applyTheme()}
+
+function renderMonsterDetails(){
+  const stats = state.monsterStats || {};
+  const individual = state.individuality || {};
+
+  const values = {
+    statHp: stats.hp,
+    statAttack: stats.attack,
+    statDefense: stats.defense,
+    statSpeed: stats.speed,
+    statMagic: stats.magic,
+    statLuck: stats.luck,
+    statConcentration: stats.concentration
+  };
+
+  Object.entries(values).forEach(([id,value])=>{
+    const el=document.getElementById(id);
+    if(el) el.textContent=Number(value)||0;
+  });
+
+  const setText=(id,value)=>{
+    const el=document.getElementById(id);
+    if(el) el.textContent=value;
+  };
+
+  setText('bonusPointsView',(state.bonusPoints||0)+' pt');
+  setText('personalityView',state.personality||'未設定');
+  setText('uniqueAbilityView',state.uniqueAbility||'未習得');
+  setText('equippedAbilityView',
+    (state.equippedAbilities||[]).join('・')||'なし'
+  );
+
+  setText('bondView','Lv.'+(state.bond||1));
+  setText('affectionView',state.affection||0);
+  setText('trustView',state.trust||0);
+  setText('satisfactionView',(state.satisfaction??80));
+  setText('conditionView',(state.condition??80));
+
+  setText('evolutionView',state.evolutionStage||'未進化');
+  setText('evolutionRouteView',state.evolutionRoute||'未選択');
+
+  const history=document.getElementById('growthHistoryView');
+  if(history){
+    const entries=state.growthHistory||[];
+    history.textContent=entries.length
+      ? entries.slice(-5).reverse().join(' / ')
+      : 'これからの成長がここに記録されるよ。';
+  }
+}
+
+ function render(){let lvl=Math.floor(state.xp/200)+1,cur=state.xp%200;document.getElementById('playerLevel').textContent='PLAYER LV.'+lvl;document.getElementById('playerExpText').textContent=`EXP ${cur} / 200`;document.getElementById('playerRemain').textContent=`次のレベルまで ${200-cur} EXP`;document.getElementById('playerExpBar').style.width=(cur/2)+'%';document.getElementById('homeFocusTime').textContent=fmt(state.minutes*60);document.getElementById('homeXp').textContent=state.monsterXp;document.getElementById('recordMinutes').textContent=state.minutes+'分';document.getElementById('recordXp').textContent=state.xp+' EXP';document.getElementById('recordQuest').textContent=state.quest?'1件':'0件';document.getElementById('questCheck').checked=!!state.quest;document.getElementById('homeMonsterName').textContent=state.monster;document.getElementById('homeMonsterEmoji').textContent=state.emoji;document.getElementById('monsterName').textContent=state.monster;document.getElementById('monsterEmoji').textContent=state.emoji;document.getElementById('monsterAttribute').textContent=state.attribute;document.getElementById('monsterLevel').textContent='Lv.'+state.monsterLevel;document.getElementById('homeMonsterMeta').textContent=state.attribute+'・Lv.'+state.monsterLevel;document.getElementById('monsterXpText').textContent=state.monsterXp+' EXP';let p=state.monsterXp%100;document.getElementById('monsterLevelBar').style.width=p+'%';document.getElementById('monsterExpBar').style.width=p+'%';document.getElementById('homeQuestCount').textContent=(state.quest?'1':'0')+' / 1';document.getElementById('focusToday').textContent=state.minutes+'分';document.getElementById('focusXp').textContent=state.xp+' EXP';let goal=Number(state.goal)||60;document.getElementById('dailyGoal').value=goal;document.getElementById('goalBar').style.width=Math.min(100,state.minutes/goal*100)+'%';document.getElementById('goalText').textContent=state.minutes>=goal?'今日の目標達成！':`目標まであと${goal-state.minutes}分`;document.getElementById('historyList').innerHTML=state.focusHistory.length?state.focusHistory.slice(-8).reverse().map(x=>`<div class="history-item"><span>${escapeHtml(x.date)}</span><b>${x.minutes}分 · +${x.xp} EXP</b></div>`).join(''):'まだ記録はありません。';state.order.forEach(k=>{let el=document.querySelector(`[data-widget="${k}"]`);if(el)document.getElementById('homeWidgets').appendChild(el)});document.querySelectorAll('[data-widget]').forEach(el=>{let k=el.dataset.widget;el.classList.toggle('hidden',!state.visible[k]);el.classList.toggle('size-large',state.sizes[k]==='large')});applyTheme()}
 function fmt(s){return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function chooseMonster(name,emoji,attribute){state.monster=name;state.emoji=emoji;state.attribute=attribute;save()}
