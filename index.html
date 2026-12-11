@@ -35,7 +35,7 @@ label{display:flex;gap:10px;align-items:center;padding:10px 0}footer{text-align:
 </nav>
 <section id="home" class="view">
  <div class="card"><div class="row"><div><small>今日の集中時間</small><div class="big" id="homeMinutes">0分</div></div><div><small>経験値</small><div class="big" id="homeXp">120</div></div></div><button style="width:100%" onclick="show('focus')">集中を始める</button></div>
- <div class="card"><b>今日の冒険</b><div class="row"><div style="font-size:55px">🦊</div><div style="flex:1"><b id="homeMonster">フレア</b><p class="muted">パートナーモンスター</p></div></div></div>
+ <div class="card"><b>今日の冒険</b><div class="row"><div id="homeMonsterEmoji" style="font-size:55px">🦊</div><div style="flex:1"><b id="homeMonster">フレア</b><p class="muted">パートナーモンスター</p></div></div></div>
 </section>
 <section id="focus" class="view hidden">
  <h2>集中モード</h2><div class="card" style="text-align:center"><small>集中時間（デモ）</small><div class="big" id="timer">00:00</div><span class="pill" id="focusStatus">待機中</span><p class="muted">実際のアプリ制限機能はまだありません。</p><div class="actions"><button id="startBtn" onclick="startFocus()">スタート</button><button class="secondary" onclick="pauseFocus()">一時停止</button><button class="secondary" onclick="finishFocus()">終了・記録</button></div></div>
@@ -46,7 +46,7 @@ label{display:flex;gap:10px;align-items:center;padding:10px 0}footer{text-align:
  <div class="card"><b>特別クエスト</b><p class="muted">イベントや特別な目標に挑戦しよう。</p><span class="pill">準備中</span></div>
 </section>
 <section id="monster" class="view hidden">
- <h2>モンスター</h2><div class="card"><div class="monster" id="monsterEmoji">🦊</div><h2 style="text-align:center" id="monsterName">フレア</h2><p style="text-align:center"><span class="pill">炎属性</span></p><div class="actions"><button onclick="chooseMonster('フレア','🦊')">フレア</button><button class="secondary" onclick="chooseMonster('アクア','🐬')">アクア</button><button class="secondary" onclick="chooseMonster('リーフ','🌿')">リーフ</button></div><p class="muted">育成・進化・絆システムは今後実装予定。</p></div>
+ <h2>モンスター</h2><div class="card"><div class="monster" id="monsterEmoji">🦊</div><h2 style="text-align:center" id="monsterName">フレア</h2><p style="text-align:center"><span class="pill" id="monsterElement">炎属性</span></p><div class="actions"><button id="btn-フレア" onclick="chooseMonster('フレア')">フレア</button><button id="btn-アクア" class="secondary" onclick="chooseMonster('アクア')">アクア</button><button id="btn-リーフ" class="secondary" onclick="chooseMonster('リーフ')">リーフ</button></div><p class="muted">育成・進化・絆システムは今後実装予定。</p></div>
 </section>
 <section id="records" class="view hidden">
  <h2>冒険の記録</h2><div class="card"><div class="row"><span>集中時間</span><b id="recordMinutes">0分</b></div><div class="row"><span>獲得EXP</span><b id="recordXp">120 EXP</b></div><div class="row"><span>クエスト達成</span><b id="recordQuest">0件</b></div></div><p class="muted">この試作品は端末内にデモデータを保存します。正式版の統計・同期機能は未実装です。</p>
@@ -54,13 +54,21 @@ label{display:flex;gap:10px;align-items:center;padding:10px 0}footer{text-align:
 <footer>FOCUS QUEST Prototype · デモ版<br>学習・試作目的。実際の端末利用制限は行いません。</footer>
 </main>
 <script>
-const defaults={xp:120,minutes:0,quest:false,monster:'フレア',emoji:'🦊'};
-let state={...defaults,...JSON.parse(localStorage.getItem('fq_state')||'{}')};
+const MONSTERS={
+ 'フレア':{emoji:'🦊',element:'炎属性'},
+ 'アクア':{emoji:'🐬',element:'水属性'},
+ 'リーフ':{emoji:'🌿',element:'草属性'}
+};
+const defaults={xp:120,minutes:0,quest:false,monster:'フレア'};
+let saved=JSON.parse(localStorage.getItem('fq_state')||'{}');
+if(!MONSTERS[saved.monster])saved.monster=defaults.monster;
+let state={...defaults,...saved};
 let seconds=0, interval=null;
 function save(){localStorage.setItem('fq_state',JSON.stringify(state));render()}
 function show(id){document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
 document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>show(({home:'home',focus:'focus',quests:'quests',monster:'monster',records:'records'})[b.dataset.tab])));
 function render(){
+ const m=MONSTERS[state.monster]||MONSTERS['フレア'];
  document.getElementById('expText').textContent=`EXP ${state.xp} / 200`;
  document.getElementById('remainText').textContent=`次のレベルまで ${Math.max(0,200-state.xp)} EXP`;
  document.getElementById('expBar').style.width=Math.min(100,state.xp/2)+'%';
@@ -71,14 +79,20 @@ function render(){
  document.getElementById('recordQuest').textContent=state.quest?'1件':'0件';
  document.getElementById('questCheck').checked=state.quest;
  document.getElementById('homeMonster').textContent=state.monster;
+ document.getElementById('homeMonsterEmoji').textContent=m.emoji;
  document.getElementById('monsterName').textContent=state.monster;
- document.getElementById('monsterEmoji').textContent=state.emoji;
+ document.getElementById('monsterEmoji').textContent=m.emoji;
+ document.getElementById('monsterElement').textContent=m.element;
+ Object.keys(MONSTERS).forEach(name=>{
+  const btn=document.getElementById('btn-'+name);
+  if(btn)btn.classList.toggle('secondary',name!==state.monster);
+ });
 }
 function startFocus(){if(interval)return;document.getElementById('focusStatus').textContent='集中中';interval=setInterval(()=>{seconds++;document.getElementById('timer').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')},1000)}
 function pauseFocus(){clearInterval(interval);interval=null;document.getElementById('focusStatus').textContent='一時停止'}
 function finishFocus(){pauseFocus();if(seconds>0){let mins=Math.max(1,Math.round(seconds/60));state.minutes+=mins;state.xp=Math.min(200,state.xp+mins);seconds=0;document.getElementById('timer').textContent='00:00';save()}document.getElementById('focusStatus').textContent='記録完了'}
 function toggleQuest(v){if(v&&!state.quest)state.xp=Math.min(200,state.xp+25);if(!v&&state.quest)state.xp=Math.max(0,state.xp-25);state.quest=v;save()}
-function chooseMonster(name,emoji){state.monster=name;state.emoji=emoji;save()}
+function chooseMonster(name){if(!MONSTERS[name])return;state.monster=name;save()}
 render();
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
