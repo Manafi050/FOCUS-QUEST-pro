@@ -232,7 +232,9 @@ function renderMonsterDetails(){
     statLuck: stats.luck,
     statConcentration: stats.concentration
   };
-
+setText('monsterEmoji',state.emoji||'🦊');
+setText('monsterName',state.monster||'フレア');
+setText('monsterAttribute',state.attribute||'炎属性');
   Object.entries(values).forEach(([id,value])=>{
     const el=document.getElementById(id);
     if(el) el.textContent=Number(value)||0;
